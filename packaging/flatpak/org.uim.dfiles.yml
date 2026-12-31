@@ -1,0 +1,54 @@
+id: org.uim.dfiles
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.ldc
+  # ldc2 needs its LLVM; the one in the SDK lacks parts
+  - org.freedesktop.Sdk.Extension.llvm22
+command: d-files
+finish-args:
+  # The files to manage
+  - --filesystem=home
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  - --device=dri
+  # No --share=network: window and service talk inside the sandbox, where nobody else can connect
+modules:
+  - name: webview
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DWEBVIEW_BUILD_AMALGAMATION=OFF
+      - -DWEBVIEW_BUILD_DOCS=OFF
+      - -DWEBVIEW_BUILD_EXAMPLES=OFF
+      - -DWEBVIEW_BUILD_TESTS=OFF
+      - -DWEBVIEW_BUILD_STATIC_LIBRARY=OFF
+      - -DWEBVIEW_WEBKITGTK_API=4.1
+    cleanup: [/include, /lib/cmake]
+    sources:
+      - type: git
+        url: https://github.com/webview/webview.git
+        tag: 0.12.0
+        commit: 3ab4b5d722438fc8a13e6ca830c5e2372d19a01d
+  - name: d-files
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/ldc/bin
+      prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
+      # dub fetches the packages named in dub.selections.json
+      build-args: [--share=network]
+      env:
+        DUB_HOME: /run/build/d-files/.dub-home
+    build-commands:
+      - dub build --compiler=ldc2 --build=install
+      - install -Dm755 build/d-files /app/bin/d-files
+      - mkdir -p /app/share/d-files && cp -r public config /app/share/d-files/
+      - install -Dm644 packaging/flatpak/org.uim.dfiles.desktop -t /app/share/applications/
+      - install -Dm644 public/favicon.svg /app/share/icons/hicolor/scalable/apps/org.uim.dfiles.svg
+    sources:
+      - type: dir
+        path: ../..
+        # data holds accounts and must never get into a package
+        skip: [data, build, .git, .dub, .flatpak-builder, d-files, dateimanager]

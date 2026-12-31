@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=d-files
+Comment=File manager with previews
+Comment[de]=Dateimanager mit Vorschau
+Exec=d-files
+Icon=org.uim.dfiles
+Categories=System;FileManager;Utility;

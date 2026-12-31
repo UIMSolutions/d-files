@@ -1,2 +1,6 @@
-d-files
-dateimanager
+/d-files
+/dateimanager
+build/
+data/
+.dub/
+.flatpak-builder/

@@ -1,114 +1,129 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>d-files</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.0.0/dist/css/tabler.min.css">
-<style>.row input{max-width:9rem}iframe{width:100%;height:70vh;border:1px solid #ccd}[hidden]{display:none!important}.cols{display:grid;grid-template-columns:220px minmax(0,1fr) 240px;gap:1rem}aside{overflow:auto;border:1px solid #ccd;padding:.5rem}#tree div{margin-left:1rem;white-space:nowrap;cursor:pointer}#tree summary{white-space:nowrap}#md dd{word-break:break-all}@media(max-width:800px){.cols{grid-template-columns:1fr}}</style></head>
-<body class="p-3">
-<div class="d-flex gap-2 mb-2"><select id="lang" class="form-select w-auto"></select>
-<button class="btn" data-i="14" onclick="alert(HELP[$('lang').value]||HELP.en)"></button>
-<button class="btn" data-i="15" onclick="alert('d-files 0.1 (vibe.d) – '+(who.desktop?'Desktop':'Server: '+who.name))"></button>
-<button class="btn" id="out" data-i="8" hidden onclick="post('logout').then(()=>location.reload())"></button></div>
-<form id="lf" hidden class="d-flex gap-2"><input id="ln" class="form-control" data-p="9"><input id="lp" type="password" class="form-control" data-p="10"><button class="btn btn-primary" data-i="7"></button></form>
-<main id="app" hidden>
-<div class="cols"><aside><h3 id="eh"></h3><div id="tree"></div></aside><section>
-<form id="sf" class="row g-1 mb-2">
-<input class="form-control col" name="text" data-p="1"><input class="form-control col" name="type" data-p="4">
-<input class="form-control col" name="minKB" type="number" data-p="2" data-s=" ≥ KB"><input class="form-control col" name="maxKB" type="number" data-p="2" data-s=" ≤ KB">
-<input class="form-control col" name="minDays" type="number" data-p="3" data-s=" ≥ d"><input class="form-control col" name="maxDays" type="number" data-p="3" data-s=" ≤ d">
-<button class="btn btn-primary col-auto" data-i="0"></button></form>
-<div class="d-flex gap-2"><button class="btn" id="upb" onclick="up()">⬆</button><code id="cwd">/</code><button class="btn" id="nd" onclick="make(true)"></button><button class="btn" id="nf" onclick="make(false)"></button><label class="btn"><span data-i="5"></span><input type="file" id="file" hidden></label></div>
-<div class="d-flex gap-2 align-items-center my-2"><input type="checkbox" id="all" class="form-check-input" onchange="selectAll(this.checked)"><b id="cnt"></b><button class="btn" id="bc" onclick="bulk('copy')"></button><button class="btn" id="bm" onclick="bulk('move')"></button><button class="btn" id="bd" onclick="bulk('delete')" data-i="6"></button></div>
-<table class="table"><tbody id="list"></tbody></table><iframe id="pv"></iframe>
-<div id="ed" hidden><button class="btn btn-primary" onclick="saveText()">💾</button> <b id="edn"></b><textarea id="src" class="form-control font-monospace mt-1" rows="20" spellcheck="false" oninput="dirty=true"></textarea></div>
-<div id="cb" hidden><div class="d-flex gap-2 align-items-center"><button class="btn" onclick="turn(-1)">◀</button><span id="pno"></span><button class="btn" onclick="turn(1)">▶</button><button class="btn" onclick="dropPage()">✕ 📄</button></div><img id="pg" alt="" style="max-width:100%"></div>
-</section><aside><h3 id="mh"></h3><dl id="md"></dl></aside></div>
-<details id="adm" hidden><summary data-i="12"></summary><div id="ul"></div>
-<form id="uf" class="d-flex gap-2"><input name="name" class="form-control" data-p="9" required><input name="password" type="password" minlength="12" class="form-control" data-p="10" required><input name="tenant" class="form-control" data-p="11"><select name="role" class="form-select"><option>user</option><option>admin</option></select><button class="btn" data-i="13"></button></form></details>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/vendor/tabler/tabler.min.css">
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="navbar d-print-none">
+  <div class="container-fluid gap-2">
+    <span class="navbar-brand me-auto">d-files</span>
+    <select id="lang" class="form-select w-auto" data-label="language"></select>
+    <button class="btn" id="open-help" data-text="help"></button>
+    <button class="btn" id="open-users" data-text="users" hidden></button>
+    <button class="btn" id="open-account" data-text="account" hidden></button>
+    <button class="btn" id="logout" data-text="logout" hidden></button>
+  </div>
+</header>
+<div id="message" class="alert alert-danger m-3" role="alert" hidden></div>
+
+<form id="login" class="card login" hidden>
+  <div class="card-body">
+    <label class="form-label" for="login-name" data-text="user"></label>
+    <input id="login-name" name="name" class="form-control mb-3" autocomplete="username" autocapitalize="none" required>
+    <label class="form-label" for="login-password" data-text="password"></label>
+    <input id="login-password" name="password" type="password" class="form-control mb-3" autocomplete="current-password" required>
+    <button class="btn btn-primary w-100" data-text="login"></button>
+  </div>
+</form>
+
+<main id="app" class="columns p-3" hidden>
+  <aside class="card card-body">
+    <h3><button class="btn btn-ghost-secondary" id="home" data-text="folders"></button></h3>
+    <div id="tree"></div>
+  </aside>
+  <section>
+    <form id="search" class="d-flex flex-wrap gap-2 mb-2">
+      <input class="form-control filter" name="text" data-placeholder="text">
+      <input class="form-control filter" name="type" data-placeholder="type">
+      <input class="form-control filter" name="minKB" type="number" min="0" data-placeholder="size" data-suffix=" ≥ KB">
+      <input class="form-control filter" name="maxKB" type="number" min="0" data-placeholder="size" data-suffix=" ≤ KB">
+      <input class="form-control filter" name="minDays" type="number" min="0" data-placeholder="age" data-suffix=" ≥">
+      <input class="form-control filter" name="maxDays" type="number" min="0" data-placeholder="age" data-suffix=" ≤">
+      <button class="btn btn-primary" data-text="search"></button>
+    </form>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <button class="btn" id="up" aria-label="..">⬆</button>
+      <code id="cwd">/</code>
+      <button class="btn" id="new-folder" data-text="newFolder"></button>
+      <button class="btn" id="new-file" data-text="newFile"></button>
+      <label class="btn"><span data-text="upload"></span><input type="file" id="file" multiple hidden></label>
+      <progress id="progress" max="1" hidden></progress>
+    </div>
+    <div class="d-flex gap-2 align-items-center my-2">
+      <input type="checkbox" id="all" class="form-check-input">
+      <b id="count"></b>
+      <button class="btn" data-bulk="copy" data-text="copy"></button>
+      <button class="btn" data-bulk="move" data-text="move"></button>
+      <button class="btn" data-bulk="delete" data-text="delete"></button>
+    </div>
+    <div id="truncated" class="alert alert-warning" data-text="truncated" hidden></div>
+    <table class="table table-hover"><tbody id="list"></tbody></table>
+    <div id="editor" hidden>
+      <button class="btn btn-primary" id="save" data-text="save"></button> <b id="editor-name"></b>
+      <textarea id="source" class="form-control font-monospace mt-2" rows="20" spellcheck="false"></textarea>
+    </div>
+    <div id="comic" hidden>
+      <div class="d-flex gap-2 align-items-center mb-2">
+        <button class="btn" id="page-back" data-label="previous">◀</button>
+        <span id="page-number"></span>
+        <button class="btn" id="page-on" data-label="next">▶</button>
+        <button class="btn" id="page-delete" data-text="delete"></button>
+      </div>
+      <img id="page" alt="">
+    </div>
+    <iframe id="preview" title="preview" hidden></iframe>
+  </section>
+  <aside class="card card-body">
+    <h3 data-text="metadata"></h3>
+    <dl id="details"></dl>
+    <a class="btn" id="download" data-text="download" hidden></a>
+  </aside>
 </main>
-<script src="i18n.js"></script>
-<script>
-const $=id=>document.getElementById(id), lang=$('lang'), q=o=>new URLSearchParams(o);
-let path='', who={};
-const t=i=>(L[lang.value]||L.en).split('|')[i], n=i=>(N[lang.value]||N.en).split('|')[i], m=i=>(M[lang.value]||M.en).split('|')[i];
-var selected=null;
-const opened=new Set();
-async function details(p){selected=p;const d=await(await api('meta?'+q({path:p}))).json();
- const rows=[[m(1),d.name||'/'],['↳',d.path],[t(4),d.type],[t(2),d.size<0?'':d.size.toLocaleString(lang.value)+' B'],[m(2),new Date(d.modified).toLocaleString(lang.value)],[m(3),d.items<0?'':d.items],['chmod',d.perms]];
- $('md').replaceChildren(...rows.filter(r=>r[1]!=='').flatMap(([k,v])=>[el('dt',k),el('dd',v)]))}
-function openItem(f){if(f.dir){path=f.path;load()}else showFile(f.path);details(f.path)}
-var dirty=false,doc=null,comic=null;
-const textExt=/\.(txt|log|csv|json|ya?ml|sdl|puml|plantuml|xml|ini|toml|d|md|html?)$/i;
-function closeViews(){$('pv').src='about:blank';$('pv').hidden=false;$('ed').hidden=$('cb').hidden=true;dirty=false;doc=comic=null}
-function preview(p){$('pv').hidden=false;$('pv').src=(/\.(puml|plantuml)$/i.test(p)?'/api/puml?':'/api/view?')+q({path:p,t:Date.now()})}
-async function showFile(p){if(dirty&&!confirm('⚠ '+doc.path+': ✕?'))return;closeViews();
- if(/\.cb[rz]$/i.test(p))return openComic(p,0);
- if(!textExt.test(p))return preview(p);
- $('pv').hidden=true;const d=await(await api('text?'+q({path:p}))).json();doc={path:p,version:d.version};
- $('src').value=d.content;$('edn').textContent=p;$('ed').hidden=false;if(/\.(md|html?|puml|plantuml)$/i.test(p))preview(p)}
-async function saveText(){const d=await(await post('text',{path:doc.path,version:doc.version,content:$('src').value})).json();
- doc.version=d.version;dirty=false;if(!$('pv').hidden)preview(doc.path)}
-async function openComic(p,i){const names=await(await api('pages?'+q({path:p}))).json();comic={path:p,names,i:Math.min(i,names.length-1)};
- $('pv').hidden=true;$('cb').hidden=false;turn(0)}
-function turn(d){const c=comic;c.i=Math.max(0,Math.min(c.names.length-1,c.i+d));$('pno').textContent=(c.i+1)+' / '+c.names.length;
- $('pg').src=c.names.length?'/api/page?'+q({path:c.path,name:c.names[c.i],t:Date.now()}):''}
-async function dropPage(){const{path:p,names,i}=comic;if(!names.length||!confirm(t(6)+': '+names[i]+'?'))return;
- const d=await(await post('droppage?'+q({path:p,name:names[i]}))).json();await load();openComic(d.path,i)}
-window.onbeforeunload=()=>dirty||undefined;
-async function tree(box,dir){const items=await(await api('list?'+q({path:dir}))).json();box.replaceChildren(...items.map(node))}
-function node(f){const label=el('span',(f.dir?'📁 ':'📄 ')+base(f.path),e=>{e.preventDefault();openItem(f)});
- label.draggable=true;label.ondragstart=v=>drag(v,f.path);
- if(!f.dir){const d=el('div','');d.append(label);return d}
- dropOn(label,()=>f.path);const d=el('details',''),s=el('summary',''),kids=el('div','');s.append(label);d.append(s,kids);
- d.ontoggle=()=>{if(d.open){opened.add(f.path);tree(kids,f.path)}else opened.delete(f.path)};d.open=opened.has(f.path);return d}
-const join=(dir,name)=>dir?dir+'/'+name:name, parentOf=p=>p.split('/').slice(0,-1).join('/'), base=p=>p.split('/').pop();
-async function make(dir){const name=prompt(n(dir?0:1));if(name){await post('create?'+q({path:join(path,name),dir}));load()}}
-var sel=new Set();
-const drag=(v,p)=>v.dataTransfer.setData('text/x-path',JSON.stringify(sel.has(p)?[...sel]:[p]));
-function check(p){const c=el('input','');c.type='checkbox';c.className='form-check-input me-2';c.onchange=()=>{c.checked?sel.add(p):sel.delete(p);marked()};return c}
-function marked(){for(const id of ['bc','bm','bd'])$(id).disabled=!sel.size;$('cnt').textContent=sel.size||''}
-function selectAll(on){$('list').querySelectorAll('input').forEach(c=>{if(c.checked!==on)c.click()})}
-async function batch(op,paths,dir){const failed=[];
- for(const p of paths.filter(p=>!paths.some(o=>p.startsWith(o+'/')))){let url='delete?'+q({path:p});
-  if(op!=='delete'){let to=join(dir,base(p));if(to===p){if(op==='move')continue;to=p.replace(/(\.[^./]*)?$/,'-copy$1')}
-   url='transfer?'+q({from:p,to,move:op==='move'})}
-  const r=await fetch('/api/'+url,{method:'POST'});if(!r.ok)failed.push(p+' ('+r.status+')')}
- if(op!=='copy'){closeViews();$('md').replaceChildren();selected=null}
- await load();if(failed.length)alert('⚠\n'+failed.join('\n'))}
-function bulk(op){const paths=[...sel];if(!paths.length)return;
- if(op==='delete'){if(confirm(t(6)+' ('+paths.length+'):\n'+paths.slice(0,15).join('\n')+(paths.length>15?'\n…':'')))batch(op,paths);return}
- const dir=prompt((op==='copy'?n(2):v())+' → /',path);if(dir!==null)batch(op,paths,dir.replace(/^\/+|\/+$/g,''))}
-const v=()=>V[lang.value]||V.en;
-function dropOn(e,dir){e.ondragover=v=>v.preventDefault();e.ondrop=v=>{v.preventDefault();const d=v.dataTransfer.getData('text/x-path');if(d)batch('move',JSON.parse(d),dir())}}
-function tr(){document.documentElement.lang=lang.value;
- $('eh').textContent='Explorer';$('bc').textContent=n(2);$('bm').textContent=v();$('mh').textContent=m(0);if(selected!==null)details(selected);
- $('nd').textContent='+ 📁 '+n(0);$('nf').textContent='+ 📄 '+n(1);
- document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
- document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p)+(e.dataset.s||''));}
-for(const c in L) lang.add(new Option(new Intl.DisplayNames([c],{type:'language'}).of(c),c));
-const nav=navigator.language.slice(0,2); lang.value=L[nav]?nav:'en'; lang.onchange=tr; tr();
-async function api(u,o){const r=await fetch('/api/'+u,o); if(!r.ok){if(u!='me')alert(r.status+' '+r.statusText);throw r.status}return r}
-const post=(u,body)=>api(u,{method:'POST',body:body&&JSON.stringify(body),headers:body?{'Content-Type':'application/json'}:{}});
-const el=(tag,text,fn)=>{const e=document.createElement(tag);e.textContent=text;e.onclick=fn;return e};
-function show(items){sel.clear();$('all').checked=false;marked();$('list').replaceChildren(...items.map(f=>{const tr_=el('tr','');
- const a=el('a',(f.dir?'📁 ':'📄 ')+f.path,()=>openItem(f));a.href='#';
- const name=el('td','');name.append(check(f.path),a);tr_.append(name,el('td',f.dir?'':Math.ceil(f.size/1024)+' KB'),el('td',f.age+' d'));
- tr_.draggable=true;tr_.ondragstart=v=>drag(v,f.path);
- if(f.dir)dropOn(tr_,()=>f.path);
- const x=el('td','');
- const c=el('button','⧉',async()=>{const to=prompt(n(2),f.path.replace(/(\.[^./]*)?$/,'-copy$1'));if(to){await post('transfer?'+q({from:f.path,to}));load()}});c.title=n(2);
- const b=el('button','✕',async()=>{if(confirm(t(6)+': '+f.path+(f.dir?'/*':'')+'?')){await post('delete?'+q({path:f.path}));closeViews();$('md').replaceChildren();selected=null;load()}});b.title=t(6);
- x.append(c,b);tr_.append(x);return tr_}))}
-async function load(){tree($('tree'),'');$('cwd').textContent='/'+path;show(await(await api('list?'+q({path}))).json())}
-function up(){path=parentOf(path);load()}
-dropOn($('upb'),()=>parentOf(path));
-dropOn($('eh'),()=>'');
-$('eh').onclick=()=>{path='';load();details('')};
-$('sf').onsubmit=async e=>{e.preventDefault();const p=q(new FormData(e.target));p.set('path',path);show(await(await api('search?'+p)).json())};
-$('file').onchange=async e=>{const d=new FormData();d.append('file',e.target.files[0]);await api('upload?'+q({path}),{method:'POST',body:d});e.target.value='';load()};
-async function loadUsers(){const l=await(await api('users')).json();$('ul').replaceChildren(...l.map(u=>{const d=el('div',u.tenant+' / '+u.name+' ('+u.role+') ');
- if(u.role!='root')d.append(el('button','✕',async()=>{if(confirm(t(6)+': '+u.name+'?')){await post('userdel?'+q({name:u.name}));loadUsers()}}));return d}))}
-$('uf').onsubmit=async e=>{e.preventDefault();await post('users',Object.fromEntries(new FormData(e.target)));e.target.reset();loadUsers()};
-$('lf').onsubmit=async e=>{e.preventDefault();await post('login',{name:$('ln').value,password:$('lp').value});location.reload()};
-(async()=>{try{who=await(await api('me')).json()}catch{$('lf').hidden=false;return}
- $('app').hidden=false;$('out').hidden=who.desktop;load();
- if(!who.desktop&&who.role!='user'){$('adm').hidden=false;loadUsers()}})();
-</script></body></html>
+
+<dialog id="help" class="card"><div class="card-body">
+  <h3 data-text="help"></h3><p data-text="helpText"></p>
+  <h3 data-text="about"></h3><p>d-files 0.2 (vibe.d) <span id="about"></span></p>
+  <form method="dialog"><button class="btn" data-text="close"></button></form>
+</div></dialog>
+
+<dialog id="users" class="card"><div class="card-body">
+  <h3 data-text="users"></h3>
+  <div class="dialog-message alert alert-danger" role="alert" hidden></div>
+  <table class="table"><tbody id="user-list"></tbody></table>
+  <form id="user-add" class="d-flex flex-wrap gap-2 mb-3">
+    <input name="name" class="form-control filter" data-placeholder="user" pattern="[a-z0-9_\-]{1,32}" title="a-z 0-9 _ -" autocomplete="off" required>
+    <input name="password" type="password" minlength="12" class="form-control filter" data-placeholder="password" autocomplete="new-password" required>
+    <input name="tenant" class="form-control filter" data-placeholder="tenant" pattern="[a-z0-9_\-]{1,32}" title="a-z 0-9 _ -">
+    <select name="role" class="form-select w-auto" data-label="role"><option value="user" data-text="user"></option><option value="admin" data-text="admin"></option></select>
+    <button class="btn btn-primary" data-text="add"></button>
+  </form>
+  <form method="dialog"><button class="btn" data-text="close"></button></form>
+</div></dialog>
+
+<dialog id="account" class="card"><div class="card-body">
+  <h3 data-text="account"></h3>
+  <div class="dialog-message alert alert-danger" role="alert" hidden></div>
+  <form id="password-change" class="d-flex flex-wrap gap-2 mb-3">
+    <input name="current" type="password" class="form-control filter" data-placeholder="currentPassword" autocomplete="current-password" required>
+    <input name="password" type="password" minlength="12" class="form-control filter" data-placeholder="newPassword" autocomplete="new-password" required>
+    <button class="btn btn-primary" data-text="save"></button><span id="password-saved" class="text-success" hidden>✓</span>
+  </form>
+  <h3 data-text="apiTokens"></h3>
+  <table class="table"><tbody id="token-list"></tbody></table>
+  <form id="token-add" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <input name="label" maxlength="100" class="form-control filter" data-placeholder="name" required>
+    <input name="until" type="date" class="form-control filter" data-label="expires" required>
+    <label class="form-check m-0"><input name="readOnly" type="checkbox" class="form-check-input" checked> <span data-text="readOnly"></span></label>
+    <button class="btn btn-primary" data-text="add"></button>
+  </form>
+  <div id="token-new" class="alert alert-success" hidden><p data-text="tokenOnce"></p><code id="token-value"></code></div>
+  <form method="dialog"><button class="btn" data-text="close"></button></form>
+</div></dialog>
+</body>
+</html>

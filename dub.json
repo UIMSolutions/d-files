@@ -1,1 +1,27 @@
-{ "name": "d-files", "targetType": "executable", "dependencies": { "vibe-d": "~>0.10.7" } }
+{
+	"name": "d-files",
+	"description": "d-files - file manager, vibe.d service and desktop app",
+	"targetType": "executable",
+	"targetPath": "build",
+	"mainSourceFile": "source/app.d",
+	"stringImportPaths": ["config"],
+	"dependencies": {
+		"vibe-d": "~>0.10.7",
+		"uim-foundation:yaml": "~>0.3.0"
+	},
+	"libs-linux": ["dl"],
+	"buildTypes": {
+		"install": { "buildOptions": ["optimize", "inline"] }
+	},
+	"configurations": [
+		{ "name": "application", "targetType": "executable" },
+		{
+			"name": "unittest",
+			"targetType": "executable",
+			"targetName": "d-files-test",
+			"sourcePaths": ["source", "tests"],
+			"excludedSourceFiles": ["source/app.d"],
+			"dflags": ["-main"]
+		}
+	]
+}

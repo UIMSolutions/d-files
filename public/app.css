@@ -1,0 +1,18 @@
+[hidden] { display: none !important }
+.columns { display: grid; grid-template-columns: 220px minmax(0, 1fr) 240px; gap: 1rem; align-items: start }
+.filter { width: 11rem }
+.login { max-width: 22rem; margin: 4rem auto }
+aside { overflow: auto }
+#tree { max-height: 75vh; overflow: auto }
+#tree div { margin-left: 1rem; white-space: nowrap }
+#tree span { cursor: pointer }
+#tree summary { white-space: nowrap }
+#list td { word-break: break-word }
+#details dd { word-break: break-all }
+#preview { width: 100%; height: 70vh; border: 1px solid var(--tblr-border-color); background: #fff }
+#page { max-width: 100% }
+#token-value { word-break: break-all }
+dialog { width: min(56rem, 95vw); height: fit-content; max-height: 90vh; overflow: auto }
+#user-list td { vertical-align: middle }
+dialog::backdrop { background: rgb(0 0 0 / .4) }
+@media (max-width: 800px) { .columns { grid-template-columns: 1fr } }

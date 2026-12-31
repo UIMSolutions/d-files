@@ -1,0 +1,13 @@
+mode: desktop
+# 0 = any free port on the desktop, 8080 on a server
+port: 0
+# Quote values that start with a digit but are not numbers: unquoted, 127.0.0.1 is read as 127.0
+bind: "127.0.0.1"
+root: ""
+dataDir: data
+publicDir: ""
+tlsCert: ""
+tlsKey: ""
+behindTlsProxy: false
+officePreview: false
+uploadMB: 1024
